@@ -5225,7 +5225,7 @@ const BiyoriAudio=(()=>{
 })();
 
 </script>
-<script src="publication-gate.js"></script>
+<script src="publication-gate.js?v=1.1"></script>
 <script>
 (()=>{
  const gate=window.PublicationGate;
@@ -5234,14 +5234,14 @@ const BiyoriAudio=(()=>{
    if(leaving)return;leaving=true;
    if(started){try{save()}catch{}try{BiyoriAudio.pause(true)}catch{}}
    const url=new URL("maintenance.html",location.href);
-   if(reason==="connection")url.searchParams.set("reason","connection");
+   if(reason==="connection"||reason==="night")url.searchParams.set("reason",reason);
    location.replace(url.href);
  };
  if(location.protocol==="file:"&&!gate){document.documentElement.setAttribute("data-biyori-started","");init();return}
  if(!gate){move("connection");return}
  gate.start({
    onOpen:()=>{if(!started&&!leaving){started=true;document.documentElement.setAttribute('data-biyori-started','');init()}},
-   onClosed:()=>move("maintenance"),
+   onClosed:status=>move(status?.reason==="night"?"night":"maintenance"),
    onUnavailable:()=>move("connection")
  });
 })();

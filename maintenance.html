@@ -10,17 +10,26 @@
 </style>
 </head>
 <body><main><div class="name">古文日和</div><span class="mark">工事中</span><h1>ただいま準備中です。</h1><p id="notice">より楽しく古文を学べるよう、<br>ただいまサイトを整えています。<br>公開までしばらくお待ちください。</p><div class="line"></div><footer>COMING SOON</footer><p id="connection" role="status" hidden>公開状態を確認できません。通信が回復すると自動で確認します。</p></main>
-<script src="publication-gate.js"></script>
+<script src="publication-gate.js?v=1.1"></script>
 <script>
 (()=>{
- const el=document.getElementById("connection"),notice=document.getElementById("notice");
- function message(failed){el.hidden=!failed;notice.hidden=failed}
- message(new URLSearchParams(location.search).get("reason")==="connection");
- if(!window.PublicationGate){message(true);return}
+ const el=document.getElementById("connection"),notice=document.getElementById("notice"),mark=document.querySelector(".mark"),heading=document.querySelector("h1"),footer=document.querySelector("footer");
+ const original=notice.innerHTML;
+ function message(reason){
+   const night=reason==="night",failed=reason==="connection";
+   mark.textContent=night?"利用時間外":failed?"接続確認中":"工事中";
+   heading.textContent=night?"今日の学習はここまで。":failed?"公開状態を確認しています。":"ただいま準備中です。";
+   document.title=night?"古文日和｜利用時間外":failed?"古文日和｜接続確認中":"古文日和｜工事中";
+   notice.innerHTML=night?"毎日 23:00〜翌朝8:00（日本時間）は利用できません。<br>朝8時以降に自動で再開します。":original;
+   footer.textContent=night?"おやすみなさい":failed?"CHECKING":"COMING SOON";
+   el.hidden=!failed;notice.hidden=failed;
+ }
+ message(new URLSearchParams(location.search).get("reason")||"maintenance");
+ if(!window.PublicationGate){message("connection");return}
  PublicationGate.start({
    onOpen:()=>{const url=new URL("index.html",location.href);url.searchParams.set("_",String(Date.now()));location.replace(url.href)},
-   onClosed:()=>message(false),
-   onUnavailable:()=>message(true),
+   onClosed:status=>message(status?.reason||"maintenance"),
+   onUnavailable:()=>message("connection"),
    offlineAllowed:false
  });
 })();
