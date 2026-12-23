@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>古文日和｜工事中</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:#f8f3e9;color:#293b36;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;text-align:center;padding:24px}main{width:min(100%,560px);padding:48px 24px;border:1px solid #c6b997;border-radius:4px;background:#fffdf7;box-shadow:0 16px 48px #493f2920;position:relative}main:before,main:after{content:"";position:absolute;inset:8px;border:1px solid #e0d6c1;pointer-events:none}main:after{inset:12px;border-color:#f0e9da}.name{font-size:clamp(30px,7vw,46px);letter-spacing:.18em;margin:0 0 22px}.mark{display:inline-block;border:1px solid #9e533e;color:#9e533e;border-radius:3px;padding:8px 16px;letter-spacing:.14em;font-weight:bold;font-size:15px}h1{font-size:clamp(23px,5vw,32px);margin:24px 0 18px}p{line-height:2;margin:0;color:#5b625c;font-size:16px}.line{width:64px;height:2px;margin:30px auto;background:#ad8c59}footer{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.23em;color:#7a6c55}
+</style>
+</head>
+<body><main><div class="name">古文日和</div><span class="mark">工事中</span><h1>ただいま準備中です。</h1><p id="notice">より楽しく古文を学べるよう、<br>ただいまサイトを整えています。<br>公開までしばらくお待ちください。</p><div class="line"></div><footer>COMING SOON</footer><p id="connection" role="status" hidden>公開状態を確認できません。通信が回復すると自動で確認します。</p></main>
+<script src="publication-gate.js"></script>
+<script>
+(()=>{
+ const el=document.getElementById("connection"),notice=document.getElementById("notice");
+ function message(failed){el.hidden=!failed;notice.hidden=failed}
+ message(new URLSearchParams(location.search).get("reason")==="connection");
+ if(!window.PublicationGate){message(true);return}
+ PublicationGate.start({
+   onOpen:()=>{const url=new URL("index.html",location.href);url.searchParams.set("_",String(Date.now()));location.replace(url.href)},
+   onClosed:()=>message(false),
+   onUnavailable:()=>message(true),
+   offlineAllowed:false
+ });
+})();
+</script></body>
+</html>
