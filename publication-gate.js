@@ -2,6 +2,7 @@
 window.PublicationGate=(()=>{
   "use strict";
   const POLL_MS=30000, TIMEOUT_MS=8000, GRACE_MS=90000;
+  let currentClock=()=>Date.now();
   // Fixed JST (UTC+09:00; no daylight saving time).
   const curfewAt=ms=>{
     const hour=new Date(ms+9*3600000).getUTCHours();
@@ -14,6 +15,7 @@ window.PublicationGate=(()=>{
     if(location.protocol==="file:"&&offlineAllowed){notify(onOpen);return ()=>{}}
     const endpoint=new URL("publication-status.json",location.href);
     const now=()=>serverEpoch===null?Date.now():serverEpoch+(performance.now()-serverTick);
+    currentClock=now;
     function close(reason,value={}){
       opened=false;if(reason!=="night")lastOpen=null;
       if(lastReason===reason)return;
@@ -65,5 +67,5 @@ window.PublicationGate=(()=>{
     check();
     return stop;
   }
-  return {start};
+  return {start,now:()=>currentClock()};
 })();

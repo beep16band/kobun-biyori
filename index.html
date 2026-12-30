@@ -798,6 +798,7 @@ body:has(#paper)>:not(#paper),header,footer,#toast,dialog{display:none!important
 .prizeScene .lineup{width:100%;margin:18px auto 0;perspective:1100px}
 .prizeScene .bare{width:min(30%,204px);animation:flipIn .65s var(--lag) cubic-bezier(.2,.85,.3,1) backwards}
 .singleReward .bare{width:min(51%,228px)}
+.newYearEvent{position:relative;isolation:isolate;border:2px solid #c39a48;border-radius:12px;background:radial-gradient(ellipse at top,#8b2429,#4c131d 68%,#270d19);color:#fff5de;margin:18px 0 22px;padding:clamp(14px,3vw,28px);text-align:center;box-shadow:inset 0 0 0 4px #e2bb622e,0 6px 17px #661c1922}.newYearEvent .nyKicker{font-size:.78rem;font-weight:700;letter-spacing:.12em;color:#ffe1a4}.newYearEvent h2{font-size:clamp(1.6rem,4.5vw,2.7rem);color:#ffebba;letter-spacing:.16em;text-shadow:0 2px 4px #210c10;margin:.12em 0}.newYearEvent .nyHeading p{color:#fff3dc;font-size:.96rem;margin:6px auto 13px;max-width:44em}.nyCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,2vw,18px);max-width:620px;margin:0 auto}.nyItem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 3px;border-radius:7px;min-width:0}.nyItem.nyToday{background:#ffdd7c22;box-shadow:0 0 0 1px #ffdd7c}.nyDay{font:bold .88rem/1.4 var(--serif);color:#ffe5aa}.nyItem .bare{width:min(100%,150px);max-width:150px}.nyItem>b{font:700 clamp(.75rem,2.6vw,1.06rem)/1.4 var(--serif);color:#fff4d0}.nyItem small{color:#f8cf83;font-size:clamp(.68rem,2.3vw,.81rem);line-height:1.35}.nyNote{font-size:.8rem;color:#f8dfb4;margin:12px 0 6px}.newYearEvent>.btn{margin-top:8px}.seasonalLineup{flex-wrap:wrap}.prizeScene .seasonalLineup .nyBonusLabel{background:#8f201f;color:#fff4c8;border:1px solid #efc860}.prizeScene .seasonalLineup .bare{width:min(43%,180px)}@media(min-width:680px){.prizeScene .seasonalLineup .bare{width:min(22%,180px)}}
 .pointReward{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#183e35;border:1px solid #dfc58b;border-radius:8px;min-height:100px;color:#ffedb9;padding:14px 4px}.pointReward b{font-size:clamp(1.5rem,4vw,2.5rem)}
 .prizeScene .bare>small{display:inline-block;color:#fff9e6;background:#182321eb;padding:3px 11px;border-radius:3px;margin-top:13px;font-size:.93rem}
 .foil .card{box-shadow:0 0 22px #fffbc4,0 0 42px #ffc560}
@@ -2697,6 +2698,23 @@ tiers.forEach((list,l)=>list.forEach((i,j)=>{
  c.via=c.exam>=0?'入試':c.foe>=0?'対戦':starters.includes(i)?'初期':'ガチャ';
  c.source=c.exam>=0?'入試演習 第'+(c.exam+1)+'題で小問５問中４問以上正解':c.foe>=0?foes[c.foe]+'に勝ち、相手の手札から選ぶ':c.via==='初期'?'最初の５枚':'ガチャ・交換ポイント・対戦相手の手札から獲得';
 }));
+// New Year 2027: reserved IDs 116–118; original cards and loan cards keep their IDs.
+const newYearCards=[
+ {i:116,day:'2027-01-01',name:'伊奘冉命',read:'いざなみのみこと',v:[10,8,8,7],text:'『古事記』などの日本神話に登場する神。伊奘諾命とともに国生み・神生みをしたと伝わる。'},
+ {i:117,day:'2027-01-02',name:'伊奘諾命',read:'いざなぎのみこと',v:[8,10,7,8],text:'『古事記』などに登場する神。伊奘冉命とともに国を生み、天照大神・月読命・須佐之男命にまつわる神話にも登場する。'},
+ {i:118,day:'2027-01-03',name:'月読命',read:'つくよみのみこと',v:[7,8,10,8],text:'日本神話に登場する月にゆかりの深い神。『古事記』では伊奘諾命の禊から生まれたと伝わる。'}
+].map(c=>({...c,lv:10,r:4,exam:-1,foe:-1,via:'新春限定',source:'2027年1月'+Number(c.day.slice(-2))+'日、最初のガチャで限定配布（日本時間8時〜23時）。通常ガチャ・交換の対象外。'}));
+newYearCards.forEach(c=>{cards[c.i]=c});
+const allCardIds=[...tiers.flat(),...newYearCards.map(c=>c.i)];
+const isNewYearCard=i=>newYearCards.some(c=>c.i===i);
+const eventClock=()=>window.PublicationGate?.now?.()??Date.now();
+const jstDate=ms=>new Date(ms+9*3600000).toISOString().slice(0,10);
+const jstHour=ms=>new Date(ms+9*3600000).getUTCHours();
+const eventCard=(ms=eventClock())=>jstHour(ms)>=8&&jstHour(ms)<23?newYearCards.find(c=>c.day===jstDate(ms)):undefined;
+const eventAvailable=(ms=eventClock())=>{
+ const c=eventCard(ms);
+ return c&&newCardAvailable(c.i)?c:null
+};
 function shuffleSeed(seed){
  let n=seed*717+93;
  return shuffle([0,1,2,3],()=>{n=(n*16807)%2147483647;return n/2147483647})
@@ -2709,7 +2727,7 @@ const practiceCards=practiceNames.map((name,n)=>({
  text:'手持ちが５枚に足りないときの練習用です。札を手に入れると、自動で入れ替わります。'
 }));
 const cardInfo=id=>cards[id]??practiceCards[id-110];
-const isCard=i=>Number.isInteger(i)&&i>=0&&i<110;
+const isCard=i=>Number.isInteger(i)&&i>=0&&!!cards[i];
 const isLoan=i=>Number.isInteger(i)&&i>=110&&i<115;
 const totalPower=i=>cardInfo(i).v.reduce((a,b)=>a+b,0);
 const byPower=(a,b)=>cardInfo(b).lv-cardInfo(a).lv||totalPower(b)-totalPower(a);
@@ -2728,10 +2746,10 @@ function fillDeck(state=s){
 }
 // A card ID identifies one collectible, regardless of how it is earned.
 const newCardAvailable=(i,state=s)=>isCard(i)&&!state.owned.includes(i)&&heldBy(i,state)==null;
-const canClaim=(i,m,state=s)=>isCard(i)&&!state.owned.includes(i)&&(heldBy(i,state)==null||heldBy(i,state)===m);
+const canClaim=(i,m,state=s)=>isCard(i)&&!state.owned.includes(i)&&(heldBy(i,state)===m||!isNewYearCard(i)&&heldBy(i,state)==null);
 const claimable=(b,state=s)=>b.rival.filter(i=>canClaim(i,b.m,state));
-function award(i,from=null){
- if(from==null?!newCardAvailable(i):!canClaim(i,from))return false;
+function award(i,from=null,seasonalMs=null){
+ if(from==null?(!newCardAvailable(i)||isNewYearCard(i)&&(seasonalMs==null||eventAvailable(seasonalMs)?.i!==i)):!canClaim(i,from))return false;
  s.owned.push(i);
  if(s.taken)s.taken=s.taken.filter(x=>x.i!==i);
  if(s.deck.some(isLoan))fillDeck();
@@ -2809,7 +2827,24 @@ function drawOne(rnd=Math.random){
  if(!award(i))throw Error('Unavailable card in draw');
  return {i,fresh:true}
 }
-
+// One bonus card per eligible calendar day, in addition to the unchanged regular draw.
+// Owned or held-by-opponent IDs are permanent receipts; no extra save schema required.
+const normalDrawAvailable=()=>drawPool.some(i=>newCardAvailable(i));
+const canDrawBatch=(n,ms=eventClock())=>[1,3].includes(n)&&s.tickets>=n&&(normalDrawAvailable()||n===1&&!!eventAvailable(ms));
+function drawBatch(n,rnd=Math.random,ms=eventClock()){
+ if(!canDrawBatch(n,ms))return [];
+ const bonus=eventAvailable(ms);
+ const result=Array.from({length:n},()=>drawOne(rnd));
+ if(bonus&&award(bonus.i,null,ms))result.push({i:bonus.i,fresh:true,seasonal:true});
+ return result
+}
+function validPendingDraw(a,state){
+ if(!Array.isArray(a)||a.some(x=>!x||typeof x!=='object'))return false;
+ const last=a.at(-1),bonus=last?.seasonal===true,normal=bonus?a.slice(0,-1):a;
+ if(![1,3].includes(normal.length))return false;
+ if(!normal.every(x=>x.seasonal===undefined&&(x.i===null&&x.fresh===false||drawPool.includes(x.i)&&state.owned.includes(x.i)&&typeof x.fresh==='boolean')))return false;
+ return !bonus||isNewYearCard(last.i)&&last.fresh===true&&state.owned.includes(last.i)
+}
 </script>
 <script>
 'use strict';
@@ -2869,7 +2904,7 @@ function restoreMatch(state){
  for(const line of [...b.log].reverse()){
   const m=/^(自分|相手)の「([^」]+)」/.exec(line);
   if(!m)continue;
-  const c=cards.find(c=>c.name===m[2]);
+  const c=cards.find(c=>c?.name===m[2]);
   if(c)start[m[1]==='自分'?0:1].push(c.i)
  }
  start[0].push(...b.player);start[1].push(...b.cpu);
@@ -2909,7 +2944,7 @@ function home(){
  let now=getUnit(s.current),resume=now&&s.runs[now.id]&&!s.runs[now.id].done;
  const path=syllabus();let k=path.indexOf(getUnit(s.rec)),u=resume?now:[...path.slice(k),...path.slice(0,k)].find(x=>!s.done[x.id])||units[24],done=Object.keys(s.done).length,tod=words[dayIndex()%words.length];
  return `<section class="hero ${s.still?'still':''}">${blossomScene()}<div class="wrap"><div class="copy"><div class="pre">中学生のための高校入試対策</div><h1>古文を、<span>得意<svg viewBox="0 0 160 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 Q67 -5 160 8 Q144 7 152 10 Q65 7 2 17Z" fill="#dda141"/></svg></span>に。</h1><p>一語の読み方から、入試の長文読解まで。</p><div class="actions">${A(resume?'続きから学ぶ':done?'次の単元を学ぶ':'学習をはじめる',(resume?'run/':'study/')+u.id,'btn big')}${B('実力診断','diagnose','text assessLink')}</div>${resume||done||s.rec!=='u0'?`<small class="next">${resume?'学習中':'おすすめ'}　${u.title}</small>`:''}</div></div></section>
- <div class="wrap homepage">${learningLinks()}${Daybook.board()}
+ <div class="wrap homepage">${newYearBanner(true)}${learningLinks()}${Daybook.board()}
  <section aria-labelledby="homeCourses"><h2 id="homeCourses">学習コース</h2>
  <div class="courseIndex">${courses.map((c,i)=>{
    const done=complete(i);
@@ -3115,7 +3150,7 @@ function valid(d){
   if(b.rewards!=null&&(!Array.isArray(b.rewards)||!b.rewards.every(isCard)))return false;
  }
  const safe=(x,k='')=>typeof x==='string'?['essay','picks'].includes(k)||!/[<>&"'\x60]/.test(x):!x||typeof x!=='object'||Object.entries(x).every(([j,y])=>safe(y,Array.isArray(x)?k:j));
- if(d.pendingDraw!=null&&(!Array.isArray(d.pendingDraw)||![1,3].includes(d.pendingDraw.length)||!d.pendingDraw.every(a=>a&&(a.i===null&&a.fresh===false||drawPool.includes(a.i)&&d.owned.includes(a.i)&&typeof a.fresh==='boolean'))))return false;
+ if(d.pendingDraw!=null&&!validPendingDraw(d.pendingDraw,d))return false;
  if(d.memo&&Object.entries(d.memo).some(([i,x])=>!words[i]||!num(x.stage)||x.stage>3||!num(x.due)))return false;
  if(!Daybook.valid(d.journal)||!BiyoriAudio.valid(d.audio))return false;
  if(d.calmBoard!==undefined&&typeof d.calmBoard!=='boolean')return false;
@@ -3430,7 +3465,7 @@ const gameMenu=()=>`<div class="gameMenu">
 const special=m=>m<3?'基本':m<6?'同数':m<8?'和':'同数・和';
 function nextGoal(){
  const m=s.wins.findIndex(n=>!n),n=examCount(),ix=examLoot.findIndex(i=>newCardAvailable(i));
- if(s.owned.length===110)return '<p class="nextGoal">百十札、すべて集まりました！　入試演習も十人勝負も制覇。次は好きな５枚で勝ちにいこう。</p>';
+ if(s.owned.filter(i=>i<110).length===110)return '<p class="nextGoal">百十札、すべて集まりました！　入試演習も十人勝負も制覇。次は好きな５枚で勝ちにいこう。</p>';
  if(ix<0)return '<p class="nextGoal">全50種の入試限定札を獲得済みです。相手に渡した札は再戦で取り返せます。</p>';
  const u=group(3)[ix],c=cards[examLoot[ix]];
  const dest=m>=0&&n<passReq[m]?'「'+foes[m]+'」まであと'+(passReq[m]-n)+'枚。':m<0?'十人勝負を制覇！　':'';
@@ -3475,7 +3510,7 @@ function hub(){
  <a class="homeGame" href="#musou"><h2>古語無双</h2><span>60秒で腕試し・ガチャ券に挑戦</span></a>`,'gamePage')
 }
 function rules(){
- let i=cards.find(c=>c.v[1]===6).i,j=cards.find(c=>c.v[3]===4&&c.i!==i).i;
+ let i=cards.find(c=>c?.v[1]===6).i,j=cards.find(c=>c?.v[3]===4&&c.i!==i).i;
  modal('古典札合戦の遊び方',`<h3>１　手札を選び、空いたマスへ</h3><p>あなたは青緑、相手は朱色。５枚ずつ持ち、交互に１枚を置きます。最初の勝負はあなたが先攻です。決着ごとに先攻が交代します。</p><h3>２　上下左右の数字で攻める</h3><p>札の左上に並んだ４つの数字は、上・右・下・左の強さです。右隣の札を攻めるときは、自分の右と相手の左を比べます。</p><div class="demo">${card(i)}<b>右６ 対 左４</b>${card(j)}</div><p>左の札を後から置くと６が４に勝ち、右の札も自分の色に変わります。小さい数や同点では通常は何も起きません。斜めは比べません。</p><p>各方向の強さは１〜10。一局で一度だけ自分の札を右に90度回してから置けます。回転を戻すと権利は残ります。</p>
  <h3>３　盤面と手元の合計で勝負</h3><p>９マスが埋まったら、残る手札１枚も含めて６枚以上で勝ち。５対５は引き分けです。</p>
  <h3>４　勝負の後に動くのは１枚</h3>
@@ -3484,18 +3519,18 @@ function rules(){
  <p><b>引き分けなら</b>　札の移動はありません。</p>
  <h3>取られた札を取り返す</h3><p>対戦一覧の「取り返せる札」で札を選んで再戦し、勝ったらその札を選びましょう。デッキの空きには控えの強い札が入ります。手持ちが５枚に足りないときは貸し札で補います。貸し札は取られません。</p>
  <h3>上位戦では数字の組み合わせが鍵</h3><p><b>同数（第４〜６、９〜10戦）</b>　向かい合う数字が等しい辺が２組以上あれば、その組の相手札を取れます。例は３と３、６と６。</p><p><b>和（第７〜10戦）</b>　向かい合う数字の合計が同じ辺が２組以上なら、その組の相手札を取れます。例は２＋７と５＋４。</p><p>どちらも自分の札も組数に含みます。特別ルールで取った札は、周囲を通常の大小比較でさらに攻めます。これが連鎖です。</p>
- <h3>札の集め方</h3><p>初期５種、対戦限定35種、入試限定50種、ガチャ対象20種で全110種。すべて１種類につき１枚限り。取られた札は再戦でのみ取り返せます。入試限定札を相手に渡しても、対戦相手の解放に使う獲得実績は残ります。</p>`)
+ <h3>札の集め方</h3><p>初期５種、対戦限定35種、入試限定50種、ガチャ対象20種で通常110種。2027年の新春限定札3種は別枠です。すべて１種類につき１枚限り。取られた札は再戦でのみ取り返せます。入試限定札を相手に渡しても、対戦相手の解放に使う獲得実績は残ります。</p>`)
 }
-const ways=['全て','初期','ガチャ','対戦','入試'];
+const ways=['全て','初期','ガチャ','対戦','入試','新春限定'];
 function cardList(){
- const l=tiers.flat().map(i=>cards[i]).filter(c=>(!ownedOnly||s.owned.includes(c.i))&&(!alv||c.lv===alv)&&(!via||ways[via]===c.via)&&normalize(c.read+c.name).includes(normalize(cardSearch)));
+ const l=allCardIds.map(i=>cards[i]).filter(c=>(!ownedOnly||s.owned.includes(c.i))&&(!alv||c.lv===alv)&&(!via||ways[via]===c.via)&&normalize(c.read+c.name).includes(normalize(cardSearch)));
  const active=[alv?'Lv.'+alv:'',via?ways[via]:'',ownedOnly?'入手済み':''].filter(Boolean);
  return `<div class="row listCount"><small role="status">${l.length}種を表示${active.length?'　'+active.join(' ・ '):''}</small>${active.length||cardSearch?B('解除','clearAlbum','text'):''}</div>
  ${l.length?`<div class="albumList">${l.map(c=>B(card(c.i)+`<small>${s.deck.includes(c.i)?'編成中':s.owned.includes(c.i)?'入手済み':heldBy(c.i)!=null?'再戦で取り返す':c.via+'・未入手'}</small>`,'detail '+c.i,'bare '+(s.owned.includes(c.i)?'':'missing'))).join('')}</div>`:'<p class="center">条件に合う札がありません。</p>'}`
 }
 function album(){
  const options=(a,k)=>a.map((x,i)=>`<option value="${i}" ${i===k?'selected':''}>${x}</option>`).join('');
- return wrap(gameMenu()+` <div class="albumBar"><h1>札図鑑 <small>${s.owned.length} / 110種</small></h1>${search('cardSearch',cardSearch,'札の名前・よみで検索')}
+ return wrap(gameMenu()+` <div class="albumBar"><h1>札図鑑 <small>通常 ${s.owned.filter(i=>i<110).length}/110　新春 ${s.owned.filter(isNewYearCard).length}/3</small></h1>${search('cardSearch',cardSearch,'札の名前・よみで検索')}
  ${B('絞り込み','filter','text','filter','aria-controls="filters" aria-expanded="'+filterShown+'"')}</div>
  <details class="disclosure deckDisclosure" data-disclosure="deck" ${arg==='deck'?'open':''}><summary>対戦デッキを編成</summary>
  <section class="deckPanel">
@@ -3518,16 +3553,27 @@ function applyFilter(el){
 function detail(i){
  let c=cards[i],has=s.owned.includes(i),use=s.deck.includes(i),rival=heldBy(i);
  modal(c.name,`<div class="detail">${card(i)}<div><small>${c.read}</small><p>${c.text}</p><strong>${has?'入手済み':rival!=null?foes[rival]+'が所持':'未入手'}　Lv.${c.lv} / ${ranks[c.r]}</strong><p>${c.source}</p></div></div>
- <div class="actions bottom">${rival!=null?B('取り返しに行く','fight '+rival+' '+i):''}${rival!=null?'':has?use?B('入れ替える','choose '+s.deck.indexOf(i)):B('デッキに入れる','equip '+i):c.exam>=0?A('この演習へ','study/'+group(3)[c.exam].id):c.foe>=0?openFoe(c.foe)?B('対戦する','fight '+c.foe):A('解放条件を見る','game/foes'):A('ガチャへ','draw')}
+ <div class="actions bottom">${rival!=null?B('取り返しに行く','fight '+rival+' '+i):''}${rival!=null?'':has?use?B('入れ替える','choose '+s.deck.indexOf(i)):B('デッキに入れる','equip '+i):c.exam>=0?A('この演習へ','study/'+group(3)[c.exam].id):c.foe>=0?openFoe(c.foe)?B('対戦する','fight '+c.foe):A('解放条件を見る','game/foes'):isNewYearCard(i)?(jstDate(eventClock())>c.day?'<p>配布期間終了</p>':A('新春ガチャへ','draw')):A('ガチャへ','draw')}
  ${newCardAvailable(i)&&drawPool.includes(i)?s.dupes>=exchangeCost(i)?B(exchangeCost(i)+'ポイントで交換','exchange '+i,'btn alt'):`<p>交換：${exchangeCost(i)}ポイント（あと${exchangeCost(i)-s.dupes}ポイント）</p>`:''}</div>`)
 }
 function chooseSlot(i,slot){
  let toDeck=slot===undefined,l=toDeck?s.deck:s.owned.filter(j=>!s.deck.includes(j)).sort((a,b)=>cards[b].lv-cards[a].lv);
  modal(toDeck?'外す札を選ぶ':'新しく入れる札を選ぶ',l.length?`<div class="swap">${l.map((v,j)=>B(card(v),'swap '+(toDeck?i:v)+' '+(toDeck?j:slot),'bare')).join('')}</div>`:`<p>手元の札はすべて編成中です。ガチャや対戦、入試演習で新しい札を集めましょう。</p>${A('ガチャへ','draw')}`,true)
 }
+function newYearBanner(onHome=false,ms=eventClock()){
+ const day=jstDate(ms);
+ if(day<'2026-12-30'||day>'2027-01-03')return '';
+ const active=eventAvailable(ms);
+ const state=c=>s.owned.includes(c.i)?'獲得済み':heldBy(c.i)!=null?'再戦で取り返す':day>c.day||day===c.day&&jstHour(ms)>=23?'配布終了':c===active?'本日・獲得できます':day===c.day?'8時から配布':'配布前';
+ return `<section class="newYearEvent" aria-label="新春限定 極札"><div class="nyHeading"><div class="nyKicker">2027年 元日から三が日限定</div><h2>神々の初詣</h2><p>1月1日・2日・3日、それぞれの日の最初のガチャで、通常の結果に加えて新春限定の極札を1枚獲得！</p></div>
+ <div class="nyCards">${newYearCards.map((c,j)=>`<div class="nyItem ${active===c?'nyToday':''}"><span class="nyDay">1月${j+1}日</span>${B(card(c.i),'detail '+c.i,'bare','','aria-label="'+c.name+'の詳細"')}<b>${c.name}</b><small>${state(c)}</small></div>`).join('')}</div>
+ <p class="nyNote">日本時間8:00〜23:00・各日1枚限り。過ぎた日の札は受け取れません。通常の抽選率は変わりません。</p>
+ ${onHome?A('新春ガチャへ','draw','btn gold','ticket'):''}</section>`
+}
 let drawCount=1,turning=false,drawTimer,drag=null,suppressDial=0;
+const selectedDrawCount=()=>normalDrawAvailable()&&s.tickets>=3?drawCount:1;
 function cabinet(){
- const n=s.tickets>=3?drawCount:1,complete=!drawPool.some(i=>newCardAvailable(i));
+ const n=selectedDrawCount(),complete=!normalDrawAvailable()&&!eventAvailable();
  return `<div class="machineWrap">
  <div class="cabinet ${turning?'turning':''}">
  <div class="foxGlass" role="img" aria-label="白狐と狸の札ガチャ機"></div>
@@ -3536,7 +3582,7 @@ function cabinet(){
  <button class="crank" data-act="pull ${n}" aria-label="ハンドルを回して${n}枚引く" ${!s.tickets||turning||complete?'disabled':''}><span class="wheel"><i></i></span></button>
  </div></div>
  <div class="machineLabel"><h2>古典札ガチャ</h2>
- ${turning?'<span role="status">札を送り出しています</span>':complete?'<span>対象札はすべて獲得済みです</span>':s.tickets?`<div class="batchSize">${[1,3].filter(i=>i<=s.tickets).map(i=>B(i+'枚','batch '+i,'','','aria-pressed="'+(n===i)+'"')).join('')}</div><span>ハンドルを回すかタップ</span>`:'<span>ガチャ券がありません</span>'}</div>
+ ${turning?'<span role="status">札を送り出しています</span>':complete?'<span>対象札はすべて獲得済みです</span>':s.tickets?`<div class="batchSize">${[1,3].filter(i=>i<=s.tickets&&(i===1||normalDrawAvailable())).map(i=>B(i+'枚','batch '+i,'','','aria-pressed="'+(n===i)+'"')).join('')}</div><span>ハンドルを回すかタップ</span>`:'<span>ガチャ券がありません</span>'}</div>
  </div>
  <div class="slot"><div class="slotMask"><span class="cardBack">${flower}</span></div></div>
  </div></div>
@@ -3545,11 +3591,12 @@ function cabinet(){
 function prizeScene(){
  const level=Math.max(0,...drawResult.filter(d=>d.fresh).map(d=>cards[d.i].lv));
  const rare=level>=6,superRare=level>=8,top=level===10;
- const label=top?'極の札':superRare?'鳳凰の輝き':rare?'金色の光':level?'札を獲得':'交換ポイント獲得';
+ const seasonal=drawResult.some(d=>d.seasonal===true);
+ const label=seasonal?'新春限定・極の札！':top?'極の札':superRare?'鳳凰の輝き':rare?'金色の光':level?'札を獲得':'交換ポイント獲得';
  return `<div class="prizeScene ${rare?'rare':''} ${superRare?'phoenix':''} ${top?'legend':''}">
  ${rare?`<div aria-hidden="true" class="motes">${Array.from({length:28},(_,i)=>`<i style="left:${i*47%100}%;top:${i*29%100}%;animation-delay:-${(i*.43)%3}s"></i>`).join('')}</div>`:''}
- <h2 role="status">${label}</h2><div class="lineup ${drawResult.length===1?'singleReward':''}">
- ${drawResult.map(({i,fresh},j)=>fresh?B(card(i)+'<small>新しい札</small>','detail '+i,'bare '+(cards[i].lv>=6?'foil':''),'',`style="--lag:${j*.18}s"`):`<div class="bare pointReward" style="--lag:${j*.18}s"><b>＋1</b><small>交換ポイント</small></div>`).join('')}
+ <h2 role="status">${label}</h2><div class="lineup ${drawResult.length===1?'singleReward':''} ${seasonal?'seasonalLineup':''}">
+ ${drawResult.map(({i,fresh,seasonal},j)=>fresh?B(card(i)+(seasonal?'<small class="nyBonusLabel">新春限定・確定！</small>':'<small>新しい札</small>'),'detail '+i,'bare '+(cards[i].lv>=6?'foil':''),'',`style="--lag:${j*.18}s"`):`<div class="bare pointReward" style="--lag:${j*.18}s"><b>＋1</b><small>交換ポイント</small></div>`).join('')}
  </div></div><div class="actions postPull">${s.tickets?B('ガチャ機に戻る','machine','btn'):A('学習に戻る','courses','btn')}${A('図鑑・デッキ','album','text')}</div>`
 }
 function revealDraw(){
@@ -3558,8 +3605,9 @@ function revealDraw(){
  if(route==='draw'){render(true);BiyoriAudio.cue('prize',Math.max(0,...drawResult.filter(d=>d.fresh).map(d=>cards[d.i].lv)))}
 }
 function pullCards(n){
- if(turning||route!=='draw'||![1,3].includes(n)||n>s.tickets||drawResult.length||!drawPool.some(i=>newCardAvailable(i)))return;
- drawResult=Array.from({length:n},()=>drawOne());
+ if(turning||route!=='draw'||drawResult.length)return;
+ const result=drawBatch(n);if(!result.length){render(true);return}
+ drawResult=result;
  s.pendingDraw=drawResult;save();
  turning=true;render(true);BiyoriAudio.cue('wheel');
  drawTimer=setTimeout(revealDraw,window.matchMedia('(prefers-reduced-motion:reduce)').matches?50:1730)
@@ -3585,7 +3633,7 @@ function bindWheel(){
   const d=drag;drag=null;d.el.style.removeProperty('--turn');
   if(d.moved||e.type==='pointercancel'){
    suppressDial=Date.now()+350;
-   if(e.type==='pointerup'&&d.arc>1.1&&d.el.isConnected)pullCards(s.tickets>=3?drawCount:1)
+   if(e.type==='pointerup'&&d.arc>1.1&&d.el.isConnected)pullCards(selectedDrawCount())
   }
  };
  document.addEventListener('pointerup',end);
@@ -3595,6 +3643,7 @@ function lottery(){
  if(!drawResult.length&&s.pendingDraw?.length)drawResult=s.pendingDraw;
  return wrap(gameMenu()+`<section class="drawRoom">
  <div class="row drawTitle"><h1>札ガチャ</h1><span>${ic('ticket')} ガチャ券 <b>${s.tickets}</b> 枚</span></div>
+ ${newYearBanner()}
  ${!turning&&drawResult.length?prizeScene():cabinet()}
  <p class="dupeLine">交換ポイント ${s.dupes} pt　${s.dupes>=3&&!turning?B('未入手の札と交換','pool','text'):''}</p></section>
  ${Daybook.status()}
@@ -5237,7 +5286,7 @@ const BiyoriAudio=(()=>{
 })();
 
 </script>
-<script src="publication-gate.js?v=1.1"></script>
+<script src="publication-gate.js?v=1.2"></script>
 <script>
 (()=>{
  const gate=window.PublicationGate;
