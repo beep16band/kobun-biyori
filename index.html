@@ -798,7 +798,45 @@ body:has(#paper)>:not(#paper),header,footer,#toast,dialog{display:none!important
 .prizeScene .lineup{width:100%;margin:18px auto 0;perspective:1100px}
 .prizeScene .bare{width:min(30%,204px);animation:flipIn .65s var(--lag) cubic-bezier(.2,.85,.3,1) backwards}
 .singleReward .bare{width:min(51%,228px)}
-.newYearEvent{position:relative;isolation:isolate;border:2px solid #c39a48;border-radius:12px;background:radial-gradient(ellipse at top,#8b2429,#4c131d 68%,#270d19);color:#fff5de;margin:18px 0 22px;padding:clamp(14px,3vw,28px);text-align:center;box-shadow:inset 0 0 0 4px #e2bb622e,0 6px 17px #661c1922}.newYearEvent .nyKicker{font-size:.78rem;font-weight:700;letter-spacing:.12em;color:#ffe1a4}.newYearEvent h2{font-size:clamp(1.6rem,4.5vw,2.7rem);color:#ffebba;letter-spacing:.16em;text-shadow:0 2px 4px #210c10;margin:.12em 0}.newYearEvent .nyHeading p{color:#fff3dc;font-size:.96rem;margin:6px auto 13px;max-width:44em}.nyCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,2vw,18px);max-width:620px;margin:0 auto}.nyItem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 3px;border-radius:7px;min-width:0}.nyItem.nyToday{background:#ffdd7c22;box-shadow:0 0 0 1px #ffdd7c}.nyDay{font:bold .88rem/1.4 var(--serif);color:#ffe5aa}.nyItem .bare{width:min(100%,150px);max-width:150px}.nyItem>b{font:700 clamp(.75rem,2.6vw,1.06rem)/1.4 var(--serif);color:#fff4d0}.nyItem small{color:#f8cf83;font-size:clamp(.68rem,2.3vw,.81rem);line-height:1.35}.nyNote{font-size:.8rem;color:#f8dfb4;margin:12px 0 6px}.newYearEvent>.btn{margin-top:8px}.seasonalLineup{flex-wrap:wrap}.prizeScene .seasonalLineup .nyBonusLabel{background:#8f201f;color:#fff4c8;border:1px solid #efc860}.prizeScene .seasonalLineup .bare{width:min(43%,180px)}@media(min-width:680px){.prizeScene .seasonalLineup .bare{width:min(22%,180px)}}
+.nyHomeWrap{width:min(96%,1210px);margin:0 auto;padding:10px 0 0}
+.newYearEvent{--ny-gold:#ffdc86;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(250px,.95fr) minmax(320px,1.15fr);align-items:center;gap:8px 25px;border:2px solid #c69b42;border-radius:14px;background:radial-gradient(ellipse at 74% 20%,#a53c25,#7a1823 48%,#300e20 92%);color:#fff4dd;margin:8px 0 22px;padding:clamp(15px,3.2vw,32px);text-align:center;box-shadow:inset 0 0 0 4px #f7d58a37,inset 0 0 0 7px #56221e,0 8px 24px #5b1f252e}
+.nyGlow{position:absolute;z-index:-1;inset:0;background:repeating-conic-gradient(from -25deg at 72% 20%,#fff1b312 0deg 7deg,transparent 7deg 17deg),radial-gradient(ellipse at 71% 36%,#ffc84933,transparent 62%);pointer-events:none}
+.nyConfetti{position:absolute;z-index:-1;inset:0;overflow:hidden;pointer-events:none}
+.nyConfetti i{position:absolute;left:var(--x);top:var(--y);width:7px;height:10px;background:linear-gradient(#fff3b9,#b88f30);box-shadow:0 0 8px #ffd36f85;opacity:.55;transform:rotate(var(--rot));animation:nySpark 4.8s var(--delay) ease-in-out infinite}
+@keyframes nySpark{0%,100%{opacity:.24;translate:0 3px}50%{opacity:.7;translate:0 -6px}}
+.newYearEvent .nyHeading{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+.nyStatus{display:inline-flex;align-items:center;gap:7px;background:#2b151b;color:#ffe6a8;border:1px solid #f0cd7a;border-radius:4px;padding:4px 14px;letter-spacing:.13em;font-weight:800;font-size:clamp(.85rem,2vw,1.03rem);box-shadow:0 2px 8px #1a050655}
+.nyStatus.isLive{background:#ffdf85;color:#6d1522;box-shadow:0 0 18px #ffe09970}
+.nyDot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+.nyStatus.isLive .nyDot{animation:nyPulse 1.8s infinite}@keyframes nyPulse{50%{opacity:.35;scale:.72}}
+.newYearEvent .nyKicker{font-weight:700;letter-spacing:.14em;color:#f9dba1;font-size:clamp(.7rem,1.49vw,.86rem);margin-top:12px}
+.newYearEvent h2{font-size:clamp(2.15rem,5.2vw,3.75rem);color:#ffedb3;letter-spacing:.08em;text-shadow:0 2px 0 #763019,0 4px 15px #130712,0 0 30px #f9cb6750;line-height:1.2;margin:4px 0 5px}
+.newYearEvent .nyLead{color:#fff3dc;font-weight:700;font-size:clamp(.83rem,1.7vw,1.05rem);line-height:1.5;margin:5px 0 8px;max-width:34em}
+.nyOdds{display:grid;grid-template-columns:auto auto;align-items:center;gap:0 10px;justify-content:center;margin:5px auto 2px;padding:5px 14px;border-top:1px solid #f4d17b88;border-bottom:1px solid #f4d17b88}
+.nyOdds>span{font:800 .95rem/1.45 var(--serif);color:#fff3c9;letter-spacing:.08em}
+.nyOdds>strong{font:bold clamp(2rem,5vw,3.1rem)/1 Georgia,serif;color:#ffeb9e;text-shadow:0 2px 1px #86341e,0 0 18px #ffe1a248;grid-row:1/3;grid-column:2}.nyOdds>strong span{font-size:.48em;padding-left:2px}
+.nyOdds small{font-size:.69rem;font-weight:700;color:#f9d8ac}
+.nySchedule{color:#fff2d7;font-size:clamp(.8rem,1.6vw,.97rem);font-weight:700;margin:9px 0 6px}
+.nyCTA{background:linear-gradient(#fff4c4,#e5aa48);color:#481921;font-weight:800;min-height:44px;border:1px solid #fff0aa;box-shadow:0 4px 0 #9d5b2b,0 7px 18px #18070b66;margin:7px 0 8px;padding-inline:22px}
+.nyCTA:hover{color:#5b1521;background:#fff0bd;transform:translateY(-1px)}
+.nyShowcase{min-width:0}
+.nyCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(4px,1.5vw,12px);max-width:600px;margin:0 auto}
+.nyItem{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 3px 8px;border:1px solid #e3b65d6b;border-radius:8px;background:#2d111b99;min-width:0}
+.nyItem.nyToday{background:linear-gradient(#db92323d,#aa3e150f);border-color:#ffe798;box-shadow:0 0 0 1px #ffe798,0 0 20px #ffcd6d5e}
+.nyDay{font:bold clamp(.74rem,1.9vw,.92rem)/1.4 var(--serif);color:#ffe4a7;white-space:nowrap}
+.nyDay small{padding:2px 3px;background:#eabf66;color:#511c21;font-size:.66em;letter-spacing:.025em;border-radius:2px}
+.nyItem .bare{width:min(100%,156px);max-width:156px;transition:transform .22s}
+.nyItem .bare:hover{transform:translateY(-3px)}
+.nyItem>b{font:700 clamp(.73rem,2.3vw,1rem)/1.3 var(--serif);color:#fff4d0;white-space:nowrap}
+.nyItem .nyCardState{color:#f8cf83;font-size:clamp(.65rem,1.65vw,.8rem);line-height:1.35;min-height:1.4em}
+.nyItem.nyToday .nyCardState{color:#381822;background:#ffe299;border-radius:3px;padding:2px 5px;font-weight:800}
+.nyLimited{margin:10px auto 0;padding:6px 5px;border:1px solid #e4bb6c88;color:#ffe8bd;background:#320c1b66;font-weight:700;font-size:clamp(.68rem,1.7vw,.86rem);letter-spacing:.03em}
+.nyNote{grid-column:1/-1;font-size:clamp(.7rem,1.45vw,.82rem);line-height:1.55;color:#f8dfb4;margin:5px 0 0;max-width:100%}
+.nyDraw{margin-top:12px}.nyDraw .nyItem .bare{max-width:130px}
+.seasonalLineup{flex-wrap:wrap}.prizeScene.seasonalPrize{background:radial-gradient(ellipse at 50% 25%,#fff7c166,#e0a83b44 32%,transparent 65%),linear-gradient(145deg,#9e1d2b,#4c142e 65%,#290e20);border:2px solid #ffd77a}.prizeScene.seasonalPrize h2{color:#fff1ae;letter-spacing:.08em}.prizeScene .seasonalLineup .nyBonusLabel{background:#8f201f;color:#fff4c8;border:1px solid #efc860}.prizeScene .seasonalLineup .bare{width:min(43%,180px)}
+@media(min-width:680px){.prizeScene .seasonalLineup .bare{width:min(22%,180px)}}
+@media(max-width:850px){.nyHomeWrap{width:calc(100% - 16px);padding-top:6px}.newYearEvent{grid-template-columns:1fr;gap:10px;padding:15px 10px;margin:5px 0 14px}.newYearEvent .nyKicker{margin-top:7px}.newYearEvent h2{margin:2px 0 3px}.nyHeading .nyLead{margin:3px 0 4px}.nyOdds{margin:2px 0}.nySchedule{margin:5px 0 3px}.nyCTA{margin-top:4px;margin-bottom:2px;min-height:40px}.nyCards{max-width:432px}.nyItem .bare{max-width:118px}.nyItem .nyCardState{font-size:clamp(.62rem,2.5vw,.75rem)}.nyLimited{margin-top:6px}.nyNote{margin:0}.nyDraw .nyItem .bare{max-width:105px}}
+@media(prefers-reduced-motion:reduce){.nyConfetti i,.nyStatus.isLive .nyDot{animation:none}}
 .pointReward{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#183e35;border:1px solid #dfc58b;border-radius:8px;min-height:100px;color:#ffedb9;padding:14px 4px}.pointReward b{font-size:clamp(1.5rem,4vw,2.5rem)}
 .prizeScene .bare>small{display:inline-block;color:#fff9e6;background:#182321eb;padding:3px 11px;border-radius:3px;margin-top:13px;font-size:.93rem}
 .foil .card{box-shadow:0 0 22px #fffbc4,0 0 42px #ffc560}
@@ -2703,10 +2741,11 @@ const newYearCards=[
  {i:116,day:'2027-01-01',name:'伊奘冉命',read:'いざなみのみこと',v:[10,8,8,7],text:'『古事記』などの日本神話に登場する神。伊奘諾命とともに国生み・神生みをしたと伝わる。'},
  {i:117,day:'2027-01-02',name:'伊奘諾命',read:'いざなぎのみこと',v:[8,10,7,8],text:'『古事記』などに登場する神。伊奘冉命とともに国を生み、天照大神・月読命・須佐之男命にまつわる神話にも登場する。'},
  {i:118,day:'2027-01-03',name:'月読命',read:'つくよみのみこと',v:[7,8,10,8],text:'日本神話に登場する月にゆかりの深い神。『古事記』では伊奘諾命の禊から生まれたと伝わる。'}
-].map(c=>({...c,lv:10,r:4,exam:-1,foe:-1,via:'新春限定',source:'2027年1月'+Number(c.day.slice(-2))+'日、最初のガチャで限定配布（日本時間8時〜23時）。通常ガチャ・交換の対象外。'}));
+].map(c=>({...c,lv:10,r:4,exam:-1,foe:-1,via:'新春限定',source:'2027年1月'+Number(c.day.slice(-2))+'日の新春限定追加抽選（1回につき5％・日本時間8時〜23時）。期間外の抽選・交換の対象外。'}));
 newYearCards.forEach(c=>{cards[c.i]=c});
 const allCardIds=[...tiers.flat(),...newYearCards.map(c=>c.i)];
 const isNewYearCard=i=>newYearCards.some(c=>c.i===i);
+const newYearRate=0.05;
 const eventClock=()=>window.PublicationGate?.now?.()??Date.now();
 const jstDate=ms=>new Date(ms+9*3600000).toISOString().slice(0,10);
 const jstHour=ms=>new Date(ms+9*3600000).getUTCHours();
@@ -2827,15 +2866,15 @@ function drawOne(rnd=Math.random){
  if(!award(i))throw Error('Unavailable card in draw');
  return {i,fresh:true}
 }
-// One bonus card per eligible calendar day, in addition to the unchanged regular draw.
+// A separate 5% trial per ticket while today's card is eligible, alongside the unchanged regular draw.
 // Owned or held-by-opponent IDs are permanent receipts; no extra save schema required.
 const normalDrawAvailable=()=>drawPool.some(i=>newCardAvailable(i));
-const canDrawBatch=(n,ms=eventClock())=>[1,3].includes(n)&&s.tickets>=n&&(normalDrawAvailable()||n===1&&!!eventAvailable(ms));
-function drawBatch(n,rnd=Math.random,ms=eventClock()){
+const canDrawBatch=(n,ms=eventClock())=>[1,3].includes(n)&&s.tickets>=n&&(normalDrawAvailable()||!!eventAvailable(ms));
+function drawBatch(n,rnd=Math.random,ms=eventClock(),eventRnd=Math.random){
  if(!canDrawBatch(n,ms))return [];
  const bonus=eventAvailable(ms);
  const result=Array.from({length:n},()=>drawOne(rnd));
- if(bonus&&award(bonus.i,null,ms))result.push({i:bonus.i,fresh:true,seasonal:true});
+ if(bonus){for(let j=0;j<n;j++){if(eventRnd()<newYearRate){if(award(bonus.i,null,ms))result.push({i:bonus.i,fresh:true,seasonal:true});break}}}
  return result
 }
 function validPendingDraw(a,state){
@@ -2943,8 +2982,9 @@ function blossomScene(){
 function home(){
  let now=getUnit(s.current),resume=now&&s.runs[now.id]&&!s.runs[now.id].done;
  const path=syllabus();let k=path.indexOf(getUnit(s.rec)),u=resume?now:[...path.slice(k),...path.slice(0,k)].find(x=>!s.done[x.id])||units[24],done=Object.keys(s.done).length,tod=words[dayIndex()%words.length];
- return `<section class="hero ${s.still?'still':''}">${blossomScene()}<div class="wrap"><div class="copy"><div class="pre">中学生のための高校入試対策</div><h1>古文を、<span>得意<svg viewBox="0 0 160 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 Q67 -5 160 8 Q144 7 152 10 Q65 7 2 17Z" fill="#dda141"/></svg></span>に。</h1><p>一語の読み方から、入試の長文読解まで。</p><div class="actions">${A(resume?'続きから学ぶ':done?'次の単元を学ぶ':'学習をはじめる',(resume?'run/':'study/')+u.id,'btn big')}${B('実力診断','diagnose','text assessLink')}</div>${resume||done||s.rec!=='u0'?`<small class="next">${resume?'学習中':'おすすめ'}　${u.title}</small>`:''}</div></div></section>
- <div class="wrap homepage">${newYearBanner(true)}${learningLinks()}${Daybook.board()}
+ const ny=newYearBanner(true);
+ return `${ny?'<div class="nyHomeWrap">'+ny+'</div>':''}<section class="hero ${s.still?'still':''}">${blossomScene()}<div class="wrap"><div class="copy"><div class="pre">中学生のための高校入試対策</div><h1>古文を、<span>得意<svg viewBox="0 0 160 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 Q67 -5 160 8 Q144 7 152 10 Q65 7 2 17Z" fill="#dda141"/></svg></span>に。</h1><p>一語の読み方から、入試の長文読解まで。</p><div class="actions">${A(resume?'続きから学ぶ':done?'次の単元を学ぶ':'学習をはじめる',(resume?'run/':'study/')+u.id,'btn big')}${B('実力診断','diagnose','text assessLink')}</div>${resume||done||s.rec!=='u0'?`<small class="next">${resume?'学習中':'おすすめ'}　${u.title}</small>`:''}</div></div></section>
+ <div class="wrap homepage">${learningLinks()}${Daybook.board()}
  <section aria-labelledby="homeCourses"><h2 id="homeCourses">学習コース</h2>
  <div class="courseIndex">${courses.map((c,i)=>{
    const done=complete(i);
@@ -3499,7 +3539,7 @@ function hub(){
  const target=playing||wait?s.battle.m:rec;
  const lineup=playing||wait?s.battle.rival:opponentCards(target);
  const prize=lineup.find(i=>heldBy(i)===target)??lineup.find(i=>newCardAvailable(i))??lineup[0];
- return wrap(gameMenu()+`<section class="banner wide calmGame"><div><small>第${target+1}戦　${foes[target]}</small><h1>古典札合戦</h1>
+ return wrap(gameMenu()+newYearBanner(true)+`<section class="banner wide calmGame"><div><small>第${target+1}戦　${foes[target]}</small><h1>古典札合戦</h1>
  <p class="prizeHint">${wait?'前の勝負の受け取りが残っています。<br>獲得できる札を確認しよう。':'勝てば未入手・取り返せる札を１枚選べます。<br>'+stakeMessage(playing?s.battle.mine:s.deck,true)}</p>
  <div class="actions">${wait?A('勝利の札を選ぶ','battle','btn gold'):playing?A('対戦を再開','battle','btn gold'):B('対戦を始める','fight '+rec,'btn gold')}</div></div><div class="featureCard" aria-hidden="true">${card(prize)}</div></section>
  ${recoverList()}
@@ -3553,7 +3593,7 @@ function applyFilter(el){
 function detail(i){
  let c=cards[i],has=s.owned.includes(i),use=s.deck.includes(i),rival=heldBy(i);
  modal(c.name,`<div class="detail">${card(i)}<div><small>${c.read}</small><p>${c.text}</p><strong>${has?'入手済み':rival!=null?foes[rival]+'が所持':'未入手'}　Lv.${c.lv} / ${ranks[c.r]}</strong><p>${c.source}</p></div></div>
- <div class="actions bottom">${rival!=null?B('取り返しに行く','fight '+rival+' '+i):''}${rival!=null?'':has?use?B('入れ替える','choose '+s.deck.indexOf(i)):B('デッキに入れる','equip '+i):c.exam>=0?A('この演習へ','study/'+group(3)[c.exam].id):c.foe>=0?openFoe(c.foe)?B('対戦する','fight '+c.foe):A('解放条件を見る','game/foes'):isNewYearCard(i)?(jstDate(eventClock())>c.day?'<p>配布期間終了</p>':A('新春ガチャへ','draw')):A('ガチャへ','draw')}
+ <div class="actions bottom">${rival!=null?B('取り返しに行く','fight '+rival+' '+i):''}${rival!=null?'':has?use?B('入れ替える','choose '+s.deck.indexOf(i)):B('デッキに入れる','equip '+i):c.exam>=0?A('この演習へ','study/'+group(3)[c.exam].id):c.foe>=0?openFoe(c.foe)?B('対戦する','fight '+c.foe):A('解放条件を見る','game/foes'):isNewYearCard(i)?(jstDate(eventClock())>c.day?'<p>出現期間終了</p>':A('新春ガチャへ','draw')):A('ガチャへ','draw')}
  ${newCardAvailable(i)&&drawPool.includes(i)?s.dupes>=exchangeCost(i)?B(exchangeCost(i)+'ポイントで交換','exchange '+i,'btn alt'):`<p>交換：${exchangeCost(i)}ポイント（あと${exchangeCost(i)-s.dupes}ポイント）</p>`:''}</div>`)
 }
 function chooseSlot(i,slot){
@@ -3561,17 +3601,23 @@ function chooseSlot(i,slot){
  modal(toDeck?'外す札を選ぶ':'新しく入れる札を選ぶ',l.length?`<div class="swap">${l.map((v,j)=>B(card(v),'swap '+(toDeck?i:v)+' '+(toDeck?j:slot),'bare')).join('')}</div>`:`<p>手元の札はすべて編成中です。ガチャや対戦、入試演習で新しい札を集めましょう。</p>${A('ガチャへ','draw')}`,true)
 }
 function newYearBanner(onHome=false,ms=eventClock()){
- const day=jstDate(ms);
- if(day<'2026-12-30'||day>'2027-01-03')return '';
- const active=eventAvailable(ms);
- const state=c=>s.owned.includes(c.i)?'獲得済み':heldBy(c.i)!=null?'再戦で取り返す':day>c.day||day===c.day&&jstHour(ms)>=23?'配布終了':c===active?'本日・獲得できます':day===c.day?'8時から配布':'配布前';
- return `<section class="newYearEvent" aria-label="新春限定 極札"><div class="nyHeading"><div class="nyKicker">2027年 元日から三が日限定</div><h2>神々の初詣</h2><p>1月1日・2日・3日、それぞれの日の最初のガチャで、通常の結果に加えて新春限定の極札を1枚獲得！</p></div>
- <div class="nyCards">${newYearCards.map((c,j)=>`<div class="nyItem ${active===c?'nyToday':''}"><span class="nyDay">1月${j+1}日</span>${B(card(c.i),'detail '+c.i,'bare','','aria-label="'+c.name+'の詳細"')}<b>${c.name}</b><small>${state(c)}</small></div>`).join('')}</div>
- <p class="nyNote">日本時間8:00〜23:00・各日1枚限り。過ぎた日の札は受け取れません。通常の抽選率は変わりません。</p>
- ${onHome?A('新春ガチャへ','draw','btn gold','ticket'):''}</section>`
+ const day=jstDate(ms),hour=jstHour(ms);
+ if(day<'2026-12-31'||day>'2027-01-03')return '';
+ const preview=day==='2026-12-31',today=eventCard(ms),active=eventAvailable(ms);
+ const live=!!today;
+ const state=c=>s.owned.includes(c.i)?'獲得済み':heldBy(c.i)!=null?'再戦で取り返す':day>c.day||day===c.day&&hour>=23?'出現期間終了':c===active?'本日の対象札':day===c.day?'8時から開催':'出現前';
+ const headline=preview?'明日、2027年1月1日 8:00 開幕':live?'第'+Number(today.day.slice(-2))+'日目　今日23:00まで':hour<8?'本日8:00から開催':'本日の開催は終了しました';
+ const lead=preview?'元日から三日間、日替わりで神話の極札が登場。':active?'本日の限定札「'+active.name+'」が出現中！':today?'本日の限定札は獲得済みです。':'新春限定の3枚を集めよう。';
+ return `<section class="newYearEvent ${onHome?'nyHero':'nyDraw'} ${preview?'nyPreview':live?'nyLive':''}" aria-label="新春限定イベント 神々の初詣">
+ <div class="nyGlow" aria-hidden="true"></div><div class="nyConfetti" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="--x:${(i*43+11)%100}%;--y:${(i*37+8)%100}%;--delay:${(i%7)*-.62}s;--rot:${i*27}deg"></i>`).join('')}</div>
+ <div class="nyHeading"><div class="nyStatus ${live?'isLive':''}"><span class="nyDot"></span>${preview?'開催予告':live?'イベント開催中':'新春イベント'}</div><div class="nyKicker">古文日和 2027　新春限定イベント</div><h2>神々の初詣</h2><p class="nyLead">${lead}</p><div class="nyOdds"><span>日替わり限定・極</span><strong>5<span>%</span></strong><small>ガチャ1回ごとの追加抽選</small></div><p class="nySchedule">${headline}</p>
+ ${onHome?A(preview?'限定札と開催情報を見る':active?'本日の新春ガチャへ':'新春ガチャを見る','draw','btn nyCTA','ticket'):''}</div>
+ <div class="nyShowcase"><div class="nyCards">${newYearCards.map((c,j)=>`<div class="nyItem ${active===c?'nyToday':''}"><span class="nyDay">1月${j+1}日 <small>限定</small></span>${B(card(c.i),'detail '+c.i,'bare','','aria-label="'+c.name+'の詳細"')}<b>${c.name}</b><small class="nyCardState">${state(c)}</small></div>`).join('')}</div><div class="nyLimited">1月1日〜3日だけ　通常ガチャや交換では入手できません</div></div>
+ <p class="nyNote">日本時間 各日8:00〜23:00。1回につき5%・三連は3回抽選（その日の札の獲得確率は約14.3%）。当選は各札1枚限り。通常抽選は従来どおり、限定札は追加報酬です。</p>
+ </section>`
 }
 let drawCount=1,turning=false,drawTimer,drag=null,suppressDial=0;
-const selectedDrawCount=()=>normalDrawAvailable()&&s.tickets>=3?drawCount:1;
+const selectedDrawCount=()=>s.tickets>=3?drawCount:1;
 function cabinet(){
  const n=selectedDrawCount(),complete=!normalDrawAvailable()&&!eventAvailable();
  return `<div class="machineWrap">
@@ -3582,7 +3628,7 @@ function cabinet(){
  <button class="crank" data-act="pull ${n}" aria-label="ハンドルを回して${n}枚引く" ${!s.tickets||turning||complete?'disabled':''}><span class="wheel"><i></i></span></button>
  </div></div>
  <div class="machineLabel"><h2>古典札ガチャ</h2>
- ${turning?'<span role="status">札を送り出しています</span>':complete?'<span>対象札はすべて獲得済みです</span>':s.tickets?`<div class="batchSize">${[1,3].filter(i=>i<=s.tickets&&(i===1||normalDrawAvailable())).map(i=>B(i+'枚','batch '+i,'','','aria-pressed="'+(n===i)+'"')).join('')}</div><span>ハンドルを回すかタップ</span>`:'<span>ガチャ券がありません</span>'}</div>
+ ${turning?'<span role="status">札を送り出しています</span>':complete?'<span>対象札はすべて獲得済みです</span>':s.tickets?`<div class="batchSize">${[1,3].filter(i=>i<=s.tickets).map(i=>B(i+'枚','batch '+i,'','','aria-pressed="'+(n===i)+'"')).join('')}</div><span>ハンドルを回すかタップ</span>`:'<span>ガチャ券がありません</span>'}</div>
  </div>
  <div class="slot"><div class="slotMask"><span class="cardBack">${flower}</span></div></div>
  </div></div>
@@ -3592,11 +3638,11 @@ function prizeScene(){
  const level=Math.max(0,...drawResult.filter(d=>d.fresh).map(d=>cards[d.i].lv));
  const rare=level>=6,superRare=level>=8,top=level===10;
  const seasonal=drawResult.some(d=>d.seasonal===true);
- const label=seasonal?'新春限定・極の札！':top?'極の札':superRare?'鳳凰の輝き':rare?'金色の光':level?'札を獲得':'交換ポイント獲得';
- return `<div class="prizeScene ${rare?'rare':''} ${superRare?'phoenix':''} ${top?'legend':''}">
+ const label=seasonal?'新春限定 極札当選！':top?'極の札':superRare?'鳳凰の輝き':rare?'金色の光':level?'札を獲得':'交換ポイント獲得';
+ return `<div class="prizeScene ${rare?'rare':''} ${superRare?'phoenix':''} ${top?'legend':''} ${seasonal?'seasonalPrize':''}">
  ${rare?`<div aria-hidden="true" class="motes">${Array.from({length:28},(_,i)=>`<i style="left:${i*47%100}%;top:${i*29%100}%;animation-delay:-${(i*.43)%3}s"></i>`).join('')}</div>`:''}
  <h2 role="status">${label}</h2><div class="lineup ${drawResult.length===1?'singleReward':''} ${seasonal?'seasonalLineup':''}">
- ${drawResult.map(({i,fresh,seasonal},j)=>fresh?B(card(i)+(seasonal?'<small class="nyBonusLabel">新春限定・確定！</small>':'<small>新しい札</small>'),'detail '+i,'bare '+(cards[i].lv>=6?'foil':''),'',`style="--lag:${j*.18}s"`):`<div class="bare pointReward" style="--lag:${j*.18}s"><b>＋1</b><small>交換ポイント</small></div>`).join('')}
+ ${drawResult.map(({i,fresh,seasonal},j)=>fresh?B(card(i)+(seasonal?'<small class="nyBonusLabel">新春限定・当選！</small>':'<small>新しい札</small>'),'detail '+i,'bare '+(cards[i].lv>=6?'foil':''),'',`style="--lag:${j*.18}s"`):`<div class="bare pointReward" style="--lag:${j*.18}s"><b>＋1</b><small>交換ポイント</small></div>`).join('')}
  </div></div><div class="actions postPull">${s.tickets?B('ガチャ機に戻る','machine','btn'):A('学習に戻る','courses','btn')}${A('図鑑・デッキ','album','text')}</div>`
 }
 function revealDraw(){
@@ -3648,6 +3694,7 @@ function lottery(){
  <p class="dupeLine">交換ポイント ${s.dupes} pt　${s.dupes>=3&&!turning?B('未入手の札と交換','pool','text'):''}</p></section>
  ${Daybook.status()}
  <details class="disclosure" data-disclosure="odds"><summary>出現率と入手条件</summary><div class="chance">${drawChances.map((v,i)=>`<div><b>${ranks[i]}</b>${v}%</div>`).join('')}</div>
+ ${eventAvailable()?'<p><b>本日の新春限定札：ガチャ1回ごとに5％の独立した追加抽選。</b>通常の抽選や確定枠とは別で、獲得後はその札の抽選を終了します。</p>':''}
  <p>無料の学習報酬です。１回につき券１枚。最初に３枚。毎日、ログインと３つのミッション全達成で各１枚。各単元で初めて１問以上正解したときと、初めて満点を取ったときに各１枚、今日の一問の正解と古語かるた５枚の取り切りで、それぞれ１日１枚もらえます。古語無双でも10問以上に答えて正答率70％以上で終えると、１日１枚もらえます。</p>
  <p>あと <b>${Math.max(1,drawPityLimit-s.pity)} 回以内</b>にSR以上の抽選枠が確定。${drawPityLimit-1}回連続でSR未満なら、次のN・RをSRに変更します。このときの内訳はSR ${drawChances.slice(0,3).reduce((a,b)=>a+b,0)}％、SSR ${drawChances[3]}％、極 ${drawChances[4]}％です。３連も１回ずつ数えます。</p>
  <p>各レア度の未入手札から均等に抽選します。入手済み・相手に渡した札は出ません。該当する未入手札がなければ交換ポイント＋１（上位への再抽選なし）。無料の交換ポイントで未入手札１枚と交換できます：${exchangeCosts.map((v,i)=>ranks[i]+' '+v+'pt').join('、')}。</p>${B('対象20種を見る','pool','text','cards')}</details>`,'narrow')

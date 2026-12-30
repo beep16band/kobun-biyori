@@ -7,14 +7,23 @@
 <title>古文日和｜工事中</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:light}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:#f8f3e9;color:#293b36;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;text-align:center;padding:24px}main{width:min(100%,560px);padding:48px 24px;border:1px solid #c6b997;border-radius:4px;background:#fffdf7;box-shadow:0 16px 48px #493f2920;position:relative}main:before,main:after{content:"";position:absolute;inset:8px;border:1px solid #e0d6c1;pointer-events:none}main:after{inset:12px;border-color:#f0e9da}.name{font-size:clamp(30px,7vw,46px);letter-spacing:.18em;margin:0 0 22px}.mark{display:inline-block;border:1px solid #9e533e;color:#9e533e;border-radius:3px;padding:8px 16px;letter-spacing:.14em;font-weight:bold;font-size:15px}h1{font-size:clamp(23px,5vw,32px);margin:24px 0 18px}p{line-height:2;margin:0;color:#5b625c;font-size:16px}.line{width:64px;height:2px;margin:30px auto;background:#ad8c59}footer{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.23em;color:#7a6c55}
+.nyNight{margin:24px 0 3px;padding:16px 12px 13px;border:2px solid #cfad64;border-radius:8px;background:radial-gradient(ellipse at top,#a33a23,#591424 70%,#300d1a);color:#fff5d9;box-shadow:0 4px 12px #551c2529}.nyNight[hidden]{display:none}.nyNight .nyBadge{display:inline-block;padding:4px 10px;font-weight:bold;color:#672324;background:#ffdda0;border-radius:3px;font-size:12px;letter-spacing:.13em}.nyNight h2{font-size:clamp(23px,6vw,34px);color:#ffe5a0;letter-spacing:.08em;margin:10px 0 4px;line-height:1.25;text-shadow:0 2px 5px #2b0916}.nyNight p{font-size:13px;line-height:1.6;color:#ffe9c5;margin:7px 0}.nyPreviewCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px auto 6px;max-width:360px}.nyPreviewCards div{min-width:0;padding:4px;border:1px solid #dfa953;border-radius:5px;background:#34101d}.nyPreviewCards img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;display:block}.nyPreviewCards b{display:block;color:#ffdb90;font-size:10px;line-height:1.35;padding:5px 1px 1px}.nyRate{font:bold 23px Georgia,serif;color:#ffdf84}
 </style>
 </head>
-<body><main><div class="name">古文日和</div><span class="mark">工事中</span><h1>ただいま準備中です。</h1><p id="notice">より楽しく古文を学べるよう、<br>ただいまサイトを整えています。<br>公開までしばらくお待ちください。</p><div class="line"></div><footer>COMING SOON</footer><p id="connection" role="status" hidden>公開状態を確認できません。通信が回復すると自動で確認します。</p></main>
-<script src="publication-gate.js?v=1.1"></script>
+<body><main><div class="name">古文日和</div><span class="mark">工事中</span><h1>ただいま準備中です。</h1><p id="notice">より楽しく古文を学べるよう、<br>ただいまサイトを整えています。<br>公開までしばらくお待ちください。</p><section class="nyNight" id="newYearPreview" hidden aria-label="新春限定イベント"><span class="nyBadge" id="nyBadge">開催予告</span><h2>神々の初詣</h2><p id="nyWhen">2027年1月1日 8:00 開幕</p><div class="nyPreviewCards"><div><img src="cards/116.webp" alt="伊奘冉命"><b>1/1　伊奘冉命</b></div><div><img src="cards/117.webp" alt="伊奘諾命"><b>1/2　伊奘諾命</b></div><div><img src="cards/118.webp" alt="月読命"><b>1/3　月読命</b></div></div><p>日替わり限定・極札<br>ガチャ1回ごとの追加抽選 <span class="nyRate">5%</span></p><p>1月1日〜3日だけ・各日8:00〜23:00<br>期間外のガチャや交換では入手できません。</p></section><div class="line"></div><footer>COMING SOON</footer><p id="connection" role="status" hidden>公開状態を確認できません。通信が回復すると自動で確認します。</p></main>
+<script src="publication-gate.js?v=1.2"></script>
 <script>
 (()=>{
  const el=document.getElementById("connection"),notice=document.getElementById("notice"),mark=document.querySelector(".mark"),heading=document.querySelector("h1"),footer=document.querySelector("footer");
  const original=notice.innerHTML;
+ const eventPanel=document.getElementById("newYearPreview"),eventBadge=document.getElementById("nyBadge"),eventWhen=document.getElementById("nyWhen");
+ function eventMessage(reason){
+   const now=new Date((window.PublicationGate?.now?.()??Date.now())+9*3600000),d=now.toISOString().slice(0,10),hour=now.getUTCHours();
+   eventPanel.hidden=reason!=="night"||d<"2026-12-31"||d>"2027-01-03";
+   if(eventPanel.hidden)return;
+   eventBadge.textContent=d==="2026-12-31"?"開催予告":"新春限定イベント";
+   eventWhen.textContent=d==="2026-12-31"?"明日 1月1日 8:00 開幕":hour<8?"本日8:00の利用再開から抽選開始":d==="2027-01-03"?"新春イベントの抽選は終了しました":"本日の抽選は終了しました。次の限定札は明日8:00から。";
+ }
  function message(reason){
    const night=reason==="night",failed=reason==="connection";
    mark.textContent=night?"利用時間外":failed?"接続確認中":"工事中";
@@ -22,7 +31,7 @@
    document.title=night?"古文日和｜利用時間外":failed?"古文日和｜接続確認中":"古文日和｜工事中";
    notice.innerHTML=night?"毎日 23:00〜翌朝8:00（日本時間）は利用できません。<br>朝8時以降に自動で再開します。":original;
    footer.textContent=night?"おやすみなさい":failed?"CHECKING":"COMING SOON";
-   el.hidden=!failed;notice.hidden=failed;
+   el.hidden=!failed;notice.hidden=failed;eventMessage(reason);
  }
  message(new URLSearchParams(location.search).get("reason")||"maintenance");
  if(!window.PublicationGate){message("connection");return}

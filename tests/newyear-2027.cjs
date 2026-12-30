@@ -6,9 +6,9 @@ for(let i=0;i<10;i++)vm.runInContext(scripts[i],context,{filename:'script'+i+'.j
 const result=vm.runInContext(`(()=>{
  let checks=0;const ok=(v,m)=>{if(!v)throw Error(m);checks++};
  const at=(day,h=8,min=0)=>Date.parse('2027-01-'+String(day).padStart(2,'0')+'T'+String(h).padStart(2,'0')+':'+String(min).padStart(2,'0')+':00+09:00');
- const fixed=()=>0;
+ const fixed=()=>0,fail=()=>.05,hit=()=>.049999;
  const reset=()=>{s=fresh();s.tickets=20;drawResult=[];s.dupes=1000;};
- const ids=[116,117,118];
+ const ids=[116,117,118],specialResult=r=>r.filter(x=>x.seasonal===true);
  reset();
  ok(allCardIds.length===113&&new Set(allCardIds).size===113,'113 distinct card IDs');
  ok(ids.every(i=>isCard(i)&&!isLoan(i)&&cards[i].r===4&&cards[i].lv===10&&totalPower(i)===33),'three balanced Kiwami');
@@ -18,38 +18,61 @@ const result=vm.runInContext(`(()=>{
  ok(!eventCard(Date.parse('2026-12-31T23:59:59+09:00'))&&!eventCard(at(1,7,59))&&!eventCard(at(1,23))&&!eventCard(at(4)),'JST date/hour boundaries');
  ok(eventCard(at(1,8)).i===116&&eventCard(at(1,22,59)).i===116,'JST opening through 22:59');
  ok(eventCard(at(2)).i===117&&eventCard(at(3)).i===118,'correct date to ID');
- ok(drawBatch(1,fixed,at(1,7,59)).length===1&&!s.owned.includes(116),'before opening no bonus');
+ let eventCalls=0;const counted=()=>{eventCalls++;return hit()};
+ ok(drawBatch(1,fixed,at(1,7,59),counted).length===1&&eventCalls===0&&!s.owned.includes(116),'before opening no bonus trial');
  ok(!award(116)&&!exchangeCard(116)&&!canClaim(116,0),'unauthorized routes blocked');
- let previous=s.tickets,draws=s.draws,first=drawBatch(1,fixed,at(1));
- ok(first.length===2&&first[1].i===116&&first[1].seasonal&&s.tickets===previous-1&&s.draws===draws+1,'first pull 1 ticket plus bonus');
- ok(drawBatch(1,fixed,at(1,12)).length===1,'same day no duplicate');
+ let previous=s.tickets,draws=s.draws;
+ let first=drawBatch(1,fixed,at(1),fail);
+ ok(first.length===1&&!s.owned.includes(116)&&s.tickets===previous-1&&s.draws===draws+1,'5% threshold excludes .05 and keeps normal outcome');
+ ok(eventAvailable(at(1,12)).i===116,'failed first pull can try later same day');
+ const win=drawBatch(1,fixed,at(1,12),hit);
+ ok(win.length===2&&win[1].i===116&&win[1].seasonal&&s.tickets===previous-2,'5% threshold wins below .05');
+ eventCalls=0;
+ ok(drawBatch(1,fixed,at(1,12),counted).length===1&&eventCalls===0,'same day no duplicate or extra trial');
  ok(s.owned.filter(i=>i===116).length===1,'single copy only');
- s.pendingDraw=first;
+ s.pendingDraw=win;
  ok(valid(JSON.parse(JSON.stringify(s))),'new two-result save valid');
- drawResult=s.pendingDraw;ok(prizeScene().includes('新春限定・確定！')&&prizeScene().includes('cards/116.webp'),'award UI');
+ drawResult=s.pendingDraw;ok(prizeScene().includes('新春限定・当選！')&&prizeScene().includes('cards/116.webp')&&prizeScene().includes('seasonalPrize'),'special win UI');
  drawResult=[];
- const three=drawBatch(3,fixed,at(2));ok(three.length===4&&three.at(-1).i===117&&three.filter(x=>x.seasonal).length===1,'3-pull gets one bonus');
+ eventCalls=0;const threeFails=drawBatch(3,fixed,at(2),()=>{eventCalls++;return .5});
+ ok(threeFails.length===3&&eventCalls===3&&!s.owned.includes(117),'3-pull independently tries each ticket');
+ eventCalls=0;const three=drawBatch(3,fixed,at(2),()=>{eventCalls++;return eventCalls===2?.01:.9});
+ ok(three.length===4&&three.at(-1).i===117&&specialResult(three).length===1&&eventCalls===2,'second of three succeeds, then stops');
  s.pendingDraw=three;ok(valid(JSON.parse(JSON.stringify(s))),'four-result save valid');
  ok(!validPendingDraw([three[3]],s)&&!validPendingDraw([...three,three[3]],s),'bad pending rejected');
- ok(drawBatch(1,fixed,at(3)).at(-1).i===118&&ids.every(i=>s.owned.includes(i)),'third day correct');
- ok(!eventAvailable(at(4))&&drawBatch(1,fixed,at(4)).every(x=>!x.seasonal),'after period none');
- // Recovery only from holder, never awarded again on same day.
+ ok(drawBatch(1,fixed,at(3),hit).at(-1).i===118&&ids.every(i=>s.owned.includes(i)),'third day correct');
+ ok(!eventAvailable(at(4))&&drawBatch(1,fixed,at(4),counted).every(x=>!x.seasonal),'after period none');
  s.owned=s.owned.filter(i=>i!==116);s.taken=[{i:116,m:2}];
  ok(!eventAvailable(at(1,12))&&!exchangeCard(116)&&!canClaim(116,1)&&canClaim(116,2),'lost seasonal cannot be reacquired');
  ok(opponentCards(2,116).includes(116),'actual holder includes card in rematch');
  s.battle={m:2,end:true,won:true,trade:{kind:'choose'},rival:[116,1,2,3,4]};
  ok(claimCard(116)&&s.owned.includes(116)&&heldBy(116)==null,'recover same seasonal');
- // All usual cards already obtained—still get the daily bonus for a single ticket, no extra forced draws.
- reset();for(const i of drawPool) if(!s.owned.includes(i))award(i);
- ok(!normalDrawAvailable()&&canDrawBatch(1,at(1))&&!canDrawBatch(3,at(1)),'full regular pool handles bonus');
- previous=s.tickets;const complete=drawBatch(1,fixed,at(1));ok(complete.length===2&&complete[0].i===null&&complete[1].i===116&&s.tickets===previous-1,'full ordinary pool not blocked');
- previous=s.tickets;ok(!canDrawBatch(1,at(1))&&drawBatch(1,fixed,at(1)).length===0&&s.tickets===previous,'after bonus no wasted ticket');
- ok(drawBatch(1,fixed,at(3)).at(-1).i===118&&!s.owned.includes(117),'missed day cannot catch up');
- ok(newYearBanner(true,at(2)).includes('本日・獲得できます')&&newYearBanner(true,at(2)).includes('カード')===false,'event status banner');
- ok(newYearBanner(true,at(4))===''&&newYearBanner(true,Date.parse('2026-12-30T12:00:00+09:00')).includes('2027年'),'banner pre/post date');
- reset();s.tickets=0;ok(!canDrawBatch(1,at(1))&&drawBatch(1,fixed,at(1)).length===0&&!s.owned.includes(116),'no ticket no reward');
+ reset();for(const i of drawPool)if(!s.owned.includes(i))award(i);
+ ok(!normalDrawAvailable()&&canDrawBatch(1,at(1))&&canDrawBatch(3,at(1)),'full regular pool still allows event pulls');
+ previous=s.tickets;const completeFail=drawBatch(1,fixed,at(1),fail);
+ ok(completeFail.length===1&&completeFail[0].i===null&&s.tickets===previous-1&&eventAvailable(at(1)),'full ordinary pool failure not blocked');
+ const completeWin=drawBatch(1,fixed,at(1),hit);
+ ok(completeWin.length===2&&completeWin[0].i===null&&completeWin[1].i===116,'full ordinary pool still grants event hit');
+ previous=s.tickets;ok(!canDrawBatch(1,at(1))&&drawBatch(1,fixed,at(1),hit).length===0&&s.tickets===previous,'after bonus no wasted ticket');
+ ok(drawBatch(1,fixed,at(3),hit).at(-1).i===118&&!s.owned.includes(117),'missed day cannot catch up');
+ const preview=newYearBanner(true,Date.parse('2026-12-31T12:00:00+09:00')),live=newYearBanner(true,at(2,14));
+ ok(preview.includes('開催予告')&&preview.includes('明日、2027年1月1日 8:00 開幕')&&preview.includes('5<span>%</span>'),'Dec 31 promotional hero with rate');
+ ok(live.includes('イベント開催中')&&live.includes('伊奘諾命')&&live.includes('本日の対象札')&&live.includes('14.3%'),'live event UI');
+ ok(newYearBanner(true,at(4))===''&&newYearBanner(true,Date.parse('2026-12-30T12:00:00+09:00'))==='','banner only from Dec 31 to Jan 3');
+ reset();s.tickets=0;ok(!canDrawBatch(1,at(1))&&drawBatch(1,fixed,at(1),hit).length===0&&!s.owned.includes(116),'no ticket no reward');
  reset();ok(valid(JSON.parse(JSON.stringify(s))),'legacy save');
  for(const i of ids)ok(card(i).includes('cards/'+i+'.webp'),'card render '+i);
- return {checks,regular:drawPool.length,limited:ids.length,total:allCardIds.length};
+ // Test that the ordinary RNG is unchanged when an independent event RNG is used.
+ const seq=()=>{let n=246813579;return ()=>{n=(Math.imul(1664525,n)+1013904223)>>>0;return n/4294967296}};
+ reset();const regularRng=seq(),ordinary=Array.from({length:3},()=>drawOne(regularRng));
+ reset();const withEvent=drawBatch(3,seq(),at(1),hit).filter(x=>!x.seasonal);
+ ok(JSON.stringify(ordinary)===JSON.stringify(withEvent),'ordinary draw outcome identical');
+ // Statistical verification of actual batch logic, resetting inventory for each eligible trial.
+ let singles=0,triples=0;const rng=seq(),N=100000;
+ for(let j=0;j<N;j++){reset();singles+=specialResult(drawBatch(1,fixed,at(1),rng)).length}
+ for(let j=0;j<N;j++){reset();triples+=specialResult(drawBatch(3,fixed,at(1),rng)).length}
+ ok(Math.abs(singles/N-.05)<.003,'single probability within 0.3 percentage points');
+ ok(Math.abs(triples/N-(1-Math.pow(.95,3)))<.005,'3-pull probability near 14.2625%');
+ return {checks,regular:drawPool.length,limited:ids.length,total:allCardIds.length,singleTrials:N,singleWins:singles,tripleTrials:N,tripleWins:triples};
 })()`,context);
 console.log(result);
